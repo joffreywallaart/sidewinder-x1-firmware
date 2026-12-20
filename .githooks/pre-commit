@@ -1,0 +1,11 @@
+#!/bin/sh
+# Tracked pre-commit hook: runs the fast tests before every commit.
+# Enable once per clone:  git config core.hooksPath .githooks
+# test_make_config.py needs firmware/vendor/ (run firmware/build.sh once);
+# test_make_tft_sdcard.py needs the BIGTREETECH V28 download (see README).
+# test_make_tft_theme.py is left out: it needs cairosvg, Pillow and the MDI icons.
+set -e
+cd "$(git rev-parse --show-toplevel)"
+for t in test_slicer_gcode.py test_first_layer_test.py test_make_config.py test_make_tft_sdcard.py; do
+  python3 -I "firmware/scripts/$t" -q || { echo "pre-commit: firmware/scripts/$t failed" >&2; exit 1; }
+done

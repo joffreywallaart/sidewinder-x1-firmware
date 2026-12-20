@@ -1,0 +1,279 @@
+--- "vendor/Configurations/config/examples/Artillery/Sidewinder X1/V1/Configuration.h"	2026-12-13 17:40:53.710851501 +0100
++++ config/Configuration.h	2026-12-14 22:46:26.411612318 +0100
+@@ -63,7 +63,7 @@
+ // @section info
+ 
+ // Author info of this build printed to the host during boot and M115
+-#define STRING_CONFIG_H_AUTHOR "(thisiskeithb, Sidewinder X1)" // Who made the changes.
++#define STRING_CONFIG_H_AUTHOR "(Sidewinder X1, Waggster BLTouch)" // Who made the changes.
+ //#define CUSTOM_VERSION_FILE Version.h // Path from the root directory (no quotes)
+ 
+ /**
+@@ -644,7 +644,7 @@
+ #define HEATER_5_MAXTEMP 275
+ #define HEATER_6_MAXTEMP 275
+ #define HEATER_7_MAXTEMP 275
+-#define BED_MAXTEMP      150
++#define BED_MAXTEMP      95 // Magnetic build plate: max bed target 85 °C
+ #define CHAMBER_MAXTEMP  60
+ 
+ /**
+@@ -689,9 +689,9 @@
+     #define DEFAULT_KI_LIST {   1.14,   1.14 }
+     #define DEFAULT_KD_LIST {  46.57,  46.57 }
+   #else
+-    #define DEFAULT_KP  14.58
+-    #define DEFAULT_KI   1.14
+-    #define DEFAULT_KD  46.57
++    #define DEFAULT_KP  12.51 // M303 E0 S210 C8
++    #define DEFAULT_KI   0.97
++    #define DEFAULT_KD  40.47
+   #endif
+ #else
+   #define BANG_MAX 255    // Limit hotend current while in bang-bang mode; 255=full current
+@@ -777,9 +777,9 @@
+   //#define PID_BED_DEBUG // Print Bed PID debug data to the serial port.
+ 
+   // Sidewinder X1
+-  #define DEFAULT_BED_KP 244.21
+-  #define DEFAULT_BED_KI 45.87
+-  #define DEFAULT_BED_KD 325.08
++  #define DEFAULT_BED_KP 27.53 // M303 E-1 S60 C8
++  #define DEFAULT_BED_KI 3.20
++  #define DEFAULT_BED_KD 157.88
+ 
+   // FIND YOUR OWN: "M303 E-1 C8 S90" to run autotune on the bed at 90 degreesC for 8 cycles.
+ #else
+@@ -1198,7 +1198,7 @@
+  * Override with M92
+  *                                      X, Y, Z [, I [, J [, K...]]], E0 [, E1[, E2...]]
+  */
+-#define DEFAULT_AXIS_STEPS_PER_UNIT   { 80, 80, 400, 445 }
++#define DEFAULT_AXIS_STEPS_PER_UNIT   { 80, 80, 400, 406 } // E measured with the metal extruder gear
+ 
+ /**
+  * Default Max Feed Rate (linear=mm/s, rotational=°/s)
+@@ -1304,10 +1304,10 @@
+  * The probe replaces the Z-MIN endstop and is used for Z homing.
+  * (Automatically enables USE_PROBE_FOR_Z_HOMING.)
+  */
+-#define Z_MIN_PROBE_USES_Z_MIN_ENDSTOP_PIN
++//#define Z_MIN_PROBE_USES_Z_MIN_ENDSTOP_PIN
+ 
+ // Force the use of the probe for Z-axis homing
+-//#define USE_PROBE_FOR_Z_HOMING
++#define USE_PROBE_FOR_Z_HOMING
+ 
+ /**
+  * Z_MIN_PROBE_PIN
+@@ -1322,7 +1322,7 @@
+  *    - Normally-closed (NC) also connect to GND.
+  *    - Normally-open (NO) also connect to 5V.
+  */
+-//#define Z_MIN_PROBE_PIN -1
++#define Z_MIN_PROBE_PIN 19 // Waggster mod: probe signal on Z+ (D19)
+ 
+ /**
+  * Probe Type
+@@ -1361,7 +1361,7 @@
+ /**
+  * The BLTouch probe uses a Hall effect sensor and emulates a servo.
+  */
+-//#define BLTOUCH
++#define BLTOUCH
+ 
+ /**
+  * MagLev V4 probe by MDD
+@@ -1513,7 +1513,7 @@
+  *     |    [-]    |
+  *     O-- FRONT --+
+  */
+-#define NOZZLE_TO_PROBE_OFFSET { 10, 10, 0 }
++#define NOZZLE_TO_PROBE_OFFSET { 28, -33.5, -1.8 } // Measured: pen-dot method; Z from paper test minus paper thickness (after probe remount), confirmed by first-layer test
+ 
+ // Most probes should stay away from the edges of the bed, but
+ // with NOZZLE_AS_PROBE this can be negative for a wider probing area.
+@@ -1602,7 +1602,7 @@
+ #define Z_PROBE_OFFSET_RANGE_MAX 20
+ 
+ // Enable the M48 repeatability test to test probe accuracy
+-//#define Z_MIN_PROBE_REPEATABILITY_TEST
++#define Z_MIN_PROBE_REPEATABILITY_TEST
+ 
+ // Before deploy/stow pause for user confirmation
+ //#define PAUSE_BEFORE_DEPLOY_STOW
+@@ -1763,7 +1763,7 @@
+ #if ENABLED(MIN_SOFTWARE_ENDSTOPS)
+   #define MIN_SOFTWARE_ENDSTOP_X
+   #define MIN_SOFTWARE_ENDSTOP_Y
+-  #define MIN_SOFTWARE_ENDSTOP_Z
++  //#define MIN_SOFTWARE_ENDSTOP_Z
+   #define MIN_SOFTWARE_ENDSTOP_I
+   #define MIN_SOFTWARE_ENDSTOP_J
+   #define MIN_SOFTWARE_ENDSTOP_K
+@@ -1907,7 +1907,7 @@
+  */
+ //#define AUTO_BED_LEVELING_3POINT
+ //#define AUTO_BED_LEVELING_LINEAR
+-//#define AUTO_BED_LEVELING_BILINEAR
++#define AUTO_BED_LEVELING_BILINEAR
+ //#define AUTO_BED_LEVELING_UBL
+ //#define MESH_BED_LEVELING
+ 
+@@ -1922,7 +1922,7 @@
+  * these options to restore the prior leveling state or to always enable
+  * leveling immediately after G28.
+  */
+-//#define RESTORE_LEVELING_AFTER_G28
++#define RESTORE_LEVELING_AFTER_G28
+ //#define ENABLE_LEVELING_AFTER_G28
+ 
+ /**
+@@ -1993,7 +1993,7 @@
+ #if EITHER(AUTO_BED_LEVELING_LINEAR, AUTO_BED_LEVELING_BILINEAR)
+ 
+   // Set the number of grid points per dimension.
+-  #define GRID_MAX_POINTS_X 3
++  #define GRID_MAX_POINTS_X 5
+   #define GRID_MAX_POINTS_Y GRID_MAX_POINTS_X
+ 
+   // Probe along the Y axis, advancing X after each column
+@@ -2124,7 +2124,7 @@
+  * - Allows Z homing only when XY positions are known and trusted.
+  * - If stepper drivers sleep, XY homing may be required again before Z homing.
+  */
+-//#define Z_SAFE_HOMING
++#define Z_SAFE_HOMING
+ 
+ #if ENABLED(Z_SAFE_HOMING)
+   #define Z_SAFE_HOMING_X_POINT X_CENTER  // (mm) X point for Z homing
+@@ -2273,7 +2273,7 @@
+  *    P1  Raise the nozzle always to Z-park height.
+  *    P2  Raise the nozzle by Z-park amount, limited to Z_MAX_POS.
+  */
+-//#define NOZZLE_PARK_FEATURE
++#define NOZZLE_PARK_FEATURE
+ 
+ #if ENABLED(NOZZLE_PARK_FEATURE)
+   // Specify a park position as { X, Y, Z_raise }
+@@ -3323,7 +3323,7 @@
+  */
+ 
+ // LED Type. Enable only one of the following two options:
+-#define RGB_LED
++//#define RGB_LED // Waggster mod: LED wiring carries the probe
+ //#define RGBW_LED
+ 
+ #if EITHER(RGB_LED, RGBW_LED)
+@@ -3380,7 +3380,7 @@
+  *  - Turn off after the print has finished and the user has pushed a button
+  */
+ #if ANY(BLINKM, RGB_LED, RGBW_LED, PCA9632, PCA9533, NEOPIXEL_LED)
+-  #define PRINTER_EVENT_LEDS
++  //#define PRINTER_EVENT_LEDS
+ #endif
+ 
+ // @section servos
+--- "vendor/Configurations/config/examples/Artillery/Sidewinder X1/V1/Configuration_adv.h"	2026-12-13 17:40:53.711317060 +0100
++++ config/Configuration_adv.h	2026-12-14 22:46:26.416995709 +0100
+@@ -2089,7 +2089,7 @@
+ 
+   //#define BABYSTEP_DISPLAY_TOTAL          // Display total babysteps since last G28
+ 
+-  //#define BABYSTEP_ZPROBE_OFFSET          // Combine M851 Z and Babystepping
++  #define BABYSTEP_ZPROBE_OFFSET          // Combine M851 Z and Babystepping
+   #if ENABLED(BABYSTEP_ZPROBE_OFFSET)
+     //#define BABYSTEP_HOTEND_Z_OFFSET      // For multiple hotends, babystep relative Z offsets
+     //#define BABYSTEP_ZPROBE_GFX_OVERLAY   // Enable graphical overlay on Z-offset editor
+@@ -2451,7 +2451,7 @@
+  * Currently handles M108, M112, M410, M876
+  * NOTE: Not yet implemented for all platforms.
+  */
+-//#define EMERGENCY_PARSER
++#define EMERGENCY_PARSER
+ 
+ /**
+  * Realtime Reporting (requires EMERGENCY_PARSER)
+@@ -2482,14 +2482,14 @@
+ //#define NO_TIMEOUTS 1000 // (ms)
+ 
+ // Some clients will have this feature soon. This could make the NO_TIMEOUTS unnecessary.
+-//#define ADVANCED_OK
++#define ADVANCED_OK
+ 
+ // Printrun may have trouble receiving long strings all at once.
+ // This option inserts short delays between lines of serial output.
+ #define SERIAL_OVERRUN_PROTECTION
+ 
+ // For serial echo, the number of digits after the decimal point
+-//#define SERIAL_FLOAT_PRECISION 4
++#define SERIAL_FLOAT_PRECISION 4
+ 
+ /**
+  * Set the number of proportional font spaces required to fill up a typical character space.
+@@ -2650,7 +2650,7 @@
+  *
+  * Enable PARK_HEAD_ON_PAUSE to add the G-code M125 Pause and Park.
+  */
+-//#define ADVANCED_PAUSE_FEATURE
++#define ADVANCED_PAUSE_FEATURE
+ #if ENABLED(ADVANCED_PAUSE_FEATURE)
+   #define PAUSE_PARK_RETRACT_FEEDRATE         60  // (mm/s) Initial retract feedrate.
+   #define PAUSE_PARK_RETRACT_LENGTH            2  // (mm) Initial retract.
+@@ -2690,10 +2690,10 @@
+   //#define FILAMENT_CHANGE_RESUME_ON_INSERT      // Automatically continue / load filament when runout sensor is triggered again.
+   //#define PAUSE_REHEAT_FAST_RESUME              // Reduce number of waits by not prompting again post-timeout before continuing.
+ 
+-  //#define PARK_HEAD_ON_PAUSE                    // Park the nozzle during pause and filament change.
++  #define PARK_HEAD_ON_PAUSE                    // Park the nozzle during pause and filament change.
+   //#define HOME_BEFORE_FILAMENT_CHANGE           // If needed, home before parking for filament change
+ 
+-  //#define FILAMENT_LOAD_UNLOAD_GCODES           // Add M701/M702 Load/Unload G-codes, plus Load/Unload in the LCD Prepare menu.
++  #define FILAMENT_LOAD_UNLOAD_GCODES           // Add M701/M702 Load/Unload G-codes, plus Load/Unload in the LCD Prepare menu.
+   //#define FILAMENT_UNLOAD_ALL_EXTRUDERS         // Allow M702 to unload all extruders above a minimum target temp (as set by M302)
+ #endif
+ 
+@@ -3620,14 +3620,14 @@
+ /**
+  * Auto-report position with M154 S<seconds>
+  */
+-//#define AUTO_REPORT_POSITION
++#define AUTO_REPORT_POSITION
+ 
+ /**
+  * Include capabilities in M115 output
+  */
+ #define EXTENDED_CAPABILITIES_REPORT
+ #if ENABLED(EXTENDED_CAPABILITIES_REPORT)
+-  //#define M115_GEOMETRY_REPORT
++  #define M115_GEOMETRY_REPORT
+ #endif
+ 
+ // @section security
+@@ -3674,11 +3674,11 @@
+ /**
+  * Extra options for the M114 "Current Position" report
+  */
+-//#define M114_DETAIL         // Use 'M114` for details to check planner calculations
++#define M114_DETAIL         // Use 'M114` for details to check planner calculations
+ //#define M114_REALTIME       // Real current position based on forward kinematics
+ //#define M114_LEGACY         // M114 used to synchronize on every call. Enable if needed.
+ 
+-//#define REPORT_FAN_CHANGE   // Report the new fan speed when changed by M106 (and others)
++#define REPORT_FAN_CHANGE   // Report the new fan speed when changed by M106 (and others)
+ 
+ // @section gcode
+ 
+@@ -3862,10 +3862,10 @@
+  * Host Prompt Support enables Marlin to use the host for user prompts so
+  * filament runout and other processes can be managed from the host side.
+  */
+-//#define HOST_ACTION_COMMANDS
++#define HOST_ACTION_COMMANDS
+ #if ENABLED(HOST_ACTION_COMMANDS)
+   //#define HOST_PAUSE_M76                // Tell the host to pause in response to M76
+-  //#define HOST_PROMPT_SUPPORT           // Initiate host prompts to get user feedback
++  #define HOST_PROMPT_SUPPORT           // Initiate host prompts to get user feedback
+   #if ENABLED(HOST_PROMPT_SUPPORT)
+     //#define HOST_STATUS_NOTIFICATIONS   // Send some status messages to the host as notifications
+   #endif
