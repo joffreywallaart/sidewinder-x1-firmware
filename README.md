@@ -69,7 +69,7 @@ spring-steel sheet with textured PEI on top of the original glass bed.
 | [`firmware/scripts/`](firmware/scripts/) | Config generator, touchscreen SD-card and theme generators, test G-code generator, a small serial helper (`gcode.py`), and tests |
 | [`firmware/tft/sdcard/`](firmware/tft/sdcard/) | Everything to copy to the touchscreen's SD card |
 | [`firmware/tft/theme-amono/`](firmware/tft/theme-amono/) | The A-mono theme icons, with an [overview of every icon](firmware/tft/theme-amono/contact-sheet.png) |
-| [`slicer/`](slicer/) | OrcaSlicer start and end G-code, 20 mm calibration cube |
+| [`slicer/`](slicer/) | OrcaSlicer profile bundle (printer, filament, process), start and end G-code, 20 mm calibration cube |
 | [`gcode/`](gcode/) | Test prints: first layer, filament runout |
 | [`docs/`](docs/) | [Calibration notes](docs/calibration.md), board photos, first-layer test photos |
 
@@ -246,6 +246,25 @@ On the SD card and in [`gcode/`](gcode/):
 
 ## Slicer (OrcaSlicer)
 
+### Import the ready-made profiles
+
+[`slicer/sidewinder-x1-modded.orca_printer`](slicer/sidewinder-x1-modded.orca_printer)
+holds three OrcaSlicer presets:
+
+- Printer: **Artillery Sidewinder X1 0.4 nozzle - modded**, with the start and end G-code below
+- Filament: **SUNLU PLA+ 2.0 @Artillery X1**
+- Process: **0.20mm Standard @Artillery X1 - custom**
+
+1. In OrcaSlicer: **File → Import → Import Configs…** and choose the `.orca_printer` file.
+2. Select the printer, filament and process presets above.
+
+The presets build on OrcaSlicer's built-in Artillery Sidewinder X1, SUNLU PLA+ 2.0
+and 0.20mm Standard profiles and only store what's different, so those built-in
+profiles must be available (they are in a standard OrcaSlicer 2.x install).
+The printer preset is set to a hardened-steel nozzle; change the nozzle type if yours is brass.
+
+### Or set it up by hand
+
 Start from OrcaSlicer's built-in **Artillery Sidewinder X1** printer profile and
 replace the machine G-code with:
 
@@ -255,18 +274,24 @@ replace the machine G-code with:
 Each file has a version number in its first comment line, which ends up in every
 sliced file, so you can see which version a file was sliced with.
 
-Settings I tuned for SUNLU PLA+ with a 0.4 mm hardened-steel nozzle, each with a
-calibration print (OrcaSlicer's Calibration menu). Use them as a starting point;
-other filament and nozzles need their own tests.
+### Tuned settings
+
+Tuned for SUNLU PLA+ with a 0.4 mm hardened-steel nozzle, each with a
+calibration or test print. Use them as a starting point; other filament and
+nozzles need their own tests.
 
 | Setting | Value | How |
 |---|---|---|
 | Nozzle temperature | 215 °C | Temperature tower 225 → 205 °C, plus a snap test (205 °C layers broke by hand) |
 | Bed temperature | 70 °C | At 60 °C prints came loose: the PEI surface runs 5–10 °C below the setpoint because of the glass underneath |
 | Flow ratio | 0.96 | Flow ratio test (YOLO) |
-| Retraction | 0.8 mm at 35 mm/s | Retraction test 0 → 2 mm |
+| Retraction | 0.8 mm at 35 mm/s, Z hop 0.4 mm, wipe 1 mm | Retraction test 0 → 2 mm |
 | Max volumetric speed | 18 mm³/s | Max flow test, no failures up to 20.9 mm³/s |
 | Outer wall speed | 30 mm/s | At 60 mm/s a slanted ripple pattern showed after every corner |
+| Inner wall / sparse infill / solid infill | 80 / 100 / 80 mm/s | Test prints |
+| Acceleration | 1000 mm/s²; first layer and top surface 500 | Test prints |
+| Top surface | One wall on top surfaces | |
+| Cooling | Full fan from layer 4; slow down for layers under 8 s | |
 | Elephant's foot compensation | 0.1 mm | |
 
 ## Building from source
